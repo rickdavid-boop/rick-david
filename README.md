@@ -133,3 +133,22 @@ On the app's start screen, tap **Practice mode**. Everything runs on the phone w
 - Creating an account (agent or customer mode) needs the server to be online. Until it is, the app says it can't reach the server.
 
 Every screen and receipt says **PRACTICE – NO REAL MONEY**. Practice codes and real codes are separate and can't be used in place of each other. Practice mode never shows real bank names, and screenshots are blocked.
+
+## Run the server on your laptop (no card, no hosting)
+
+This runs the full server on your own laptop in **TEST MONEY MODE** (pretend money, mock bank). Phones on the same Wi-Fi can create accounts and pay. It comes with its own database, so you don't need to install PostgreSQL.
+
+1. Install **Node.js 22 LTS** from https://nodejs.org.
+2. Download this project: on GitHub, **Code → Download ZIP**, then unzip it.
+3. Open the `laptop` folder and start it:
+   - **Windows:** double-click `start-windows.bat`.
+   - **Mac:** right-click `start-mac.command` → Open.
+   - **Linux / any terminal:** `cd laptop && npm install && npm start`.
+4. The first start builds everything, which takes a few minutes. Then it prints:
+   - the **address to type on the phone**, like `http://192.168.1.5:8080/api/v1/`
+   - the **admin dashboard** link and admin password (also saved in `laptop/data/secrets.json`).
+5. On the phone, open the app, choose customer or agent, tap **Server settings**, type the address, then create an account or sign in.
+
+Keep the window open while you use it. Your data stays in `laptop/data` between restarts. Agents and terminals are created by the admin in the dashboard. Pretend money is added to wallets from the dashboard too.
+
+Notes: the phone and laptop must be on the same Wi-Fi. If Windows asks about the firewall, allow private networks. The laptop's address can change when you reconnect to Wi-Fi, so check the window for the current one. The connection is plain http on your Wi-Fi, which the test app allows; the release app accepts https only.
