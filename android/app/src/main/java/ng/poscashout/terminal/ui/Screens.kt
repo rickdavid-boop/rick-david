@@ -24,7 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Logout
+import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Savings
@@ -206,7 +206,7 @@ private fun HomeScreen(vm: AppViewModel) {
     val s = vm.summary
     Page(
         "POS Cash-out",
-        actions = { IconButton(onClick = vm::logout) { Icon(Icons.Filled.Logout, "Sign out") } },
+        actions = { IconButton(onClick = vm::logout) { Icon(Icons.AutoMirrored.Filled.Logout, "Sign out") } },
     ) {
         Card(colors = CardDefaults.cardColors(containerColor = Brand), shape = RoundedCornerShape(16.dp)) {
             Column(Modifier.fillMaxWidth().padding(18.dp)) {

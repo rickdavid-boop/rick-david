@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import ng.poscashout.terminal.data.AgentSummary
 import ng.poscashout.terminal.data.AgentTxn
@@ -65,8 +66,10 @@ class AppViewModel(
     init {
         api.onUnauthorized = {
             store.clearSession()
-            screen = Screen.Login
-            error = "Your session ended. Please sign in again."
+            viewModelScope.launch(Dispatchers.Main) {
+                screen = Screen.Login
+                error = "Your session ended. Please sign in again."
+            }
         }
         if (screen == Screen.Home) refreshSummary()
     }
