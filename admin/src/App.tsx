@@ -6,7 +6,7 @@ import { Overview } from './pages/Overview';
 import { Users } from './pages/Users';
 import { UserDetail } from './pages/UserDetail';
 import { Terminals } from './pages/Terminals';
-import { Cashouts, Inbound, Payouts } from './pages/Transactions';
+import { Cashouts, Inbound, Payouts, QrPayments } from './pages/Transactions';
 import { Audit, Ledger } from './pages/Ledger';
 import { Settings } from './pages/Settings';
 
@@ -15,7 +15,8 @@ const NAV = [
   ['/agents', 'Agents'],
   ['/customers', 'Customers'],
   ['/terminals', 'Terminals'],
-  ['/cashouts', 'Cash-outs'],
+  ['/payments', 'QR payments'],
+  ['/cashouts', 'Cash-out codes'],
   ['/transfers', 'Bank transfers'],
   ['/inbound', 'Inbound funding'],
   ['/ledger', 'Ledger'],
@@ -57,6 +58,7 @@ export function App() {
             <Route path="/customers" element={<Users role="customer" />} />
             <Route path="/users/:id" element={<UserDetail />} />
             <Route path="/terminals" element={<Terminals />} />
+            <Route path="/payments" element={<QrPayments />} />
             <Route path="/cashouts" element={<Cashouts />} />
             <Route path="/transfers" element={<Payouts />} />
             <Route path="/inbound" element={<Inbound />} />

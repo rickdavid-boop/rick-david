@@ -83,3 +83,24 @@ export function Inbound() {
     </>
   );
 }
+
+export function QrPayments() {
+  const { data, error } = useApi<any[]>('/admin/payments?limit=200');
+  return (
+    <>
+      <h1>QR payments</h1>
+      <div className="toolbar"><span className="muted">Customers paying an agent's QR code. The agent's phone can be offline; it checks the signed receipt.</span></div>
+      <ErrorBox error={error} />
+      <DataTable rows={data} columns={[
+        { label: 'Reference', render: (r) => <span className="mono">{r.reference}</span> },
+        { label: 'Type', render: (r) => (r.kind === 'cashout' ? 'Cash withdrawal' : 'Purchase') },
+        { label: 'Customer', render: (r) => <>{r.payer_name}<div className="muted mono">{r.payer_phone}</div></> },
+        { label: 'Agent', render: (r) => <>{r.agent_name}<div className="muted mono">{r.terminal_serial}</div></> },
+        { label: 'Amount', num: true, render: (r) => naira(r.amount) },
+        { label: 'Customer fee', num: true, render: (r) => naira(r.payer_fee) },
+        { label: 'Agent received', num: true, render: (r) => naira(r.agent_credit) },
+        { label: 'When', render: (r) => when(r.created_at) },
+      ]} />
+    </>
+  );
+}

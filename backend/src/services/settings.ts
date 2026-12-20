@@ -15,6 +15,15 @@ export const settingsSchema = z.object({
     maxCodeAttempts: z.number().int().min(1).max(10),
   }),
   cashin: z.object({ minAmount: kobo, maxAmount: kobo }),
+  // Paying a merchant by scanning their QR. The merchant pays the fee (deducted from what they receive).
+  purchase: z.object({
+    minAmount: kobo,
+    maxAmount: kobo,
+    feeBps: z.number().int().min(0).max(10_000),
+    maxFee: kobo,
+  }),
+  // How long a QR shown on the agent's phone stays payable.
+  paymentRequestTtlMinutes: z.number().int().min(1).max(1440),
   payout: z.object({
     minAmount: kobo,
     maxAmount: kobo,
@@ -49,6 +58,8 @@ export const defaultSettings: Settings = {
     maxCodeAttempts: 3,
   },
   cashin: { minAmount: 100_00, maxAmount: 500_000_00 },
+  purchase: { minAmount: 50_00, maxAmount: 5_000_000_00, feeBps: 50, maxFee: 1_000_00 },
+  paymentRequestTtlMinutes: 30,
   payout: {
     minAmount: 100_00,
     maxAmount: 1_000_000_00,
@@ -93,4 +104,8 @@ export function cashoutFee(s: Settings, amount: number) {
 export function payoutFee(s: Settings, amount: number): number {
   const band = s.payout.feeBands.find((b) => b.upTo === null || amount <= b.upTo);
   return band ? band.fee : s.payout.feeBands[s.payout.feeBands.length - 1]!.fee;
+}
+
+export function purchaseFee(s: Settings, amount: number): number {
+  return Math.min(Math.floor((amount * s.purchase.feeBps) / 10_000), s.purchase.maxFee);
 }

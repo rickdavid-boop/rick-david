@@ -87,6 +87,12 @@ export function Settings() {
             <Money label="Minimum transfer (₦)" value={s.payout.minAmount} onChange={(v) => up((d) => (d.payout.minAmount = v))} />
             <Money label="Maximum transfer (₦)" value={s.payout.maxAmount} onChange={(v) => up((d) => (d.payout.maxAmount = v))} />
           </div>
+          <h2 style={{ marginTop: 8 }}>QR purchases (merchant fee)</h2>
+          <div className="row">
+            <Num label="Merchant fee" suffix="basis points" value={s.purchase.feeBps} onChange={(v) => up((d) => (d.purchase.feeBps = v))} />
+            <Money label="Maximum fee (₦)" value={s.purchase.maxFee} onChange={(v) => up((d) => (d.purchase.maxFee = v))} />
+          </div>
+          <Num label="Agent QR valid for" suffix="minutes" value={s.paymentRequestTtlMinutes} onChange={(v) => up((d) => (d.paymentRequestTtlMinutes = v))} />
           <h2 style={{ marginTop: 8 }}>Cash-in</h2>
           <div className="row">
             <Money label="Minimum (₦)" value={s.cashin.minAmount} onChange={(v) => up((d) => (d.cashin.minAmount = v))} />

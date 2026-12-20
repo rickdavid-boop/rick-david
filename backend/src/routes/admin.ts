@@ -5,6 +5,7 @@ import * as admin from '../services/admin.js';
 import { audit } from '../services/audit.js';
 import { createUser } from '../services/auth.js';
 import { requeryPayout } from '../services/payouts.js';
+import { adminPayments } from '../services/payments.js';
 import { getSettings, invalidateSettings, settingsSchema } from '../services/settings.js';
 import { auth, listQuery, parse, phone, requireRole, uuid } from './plumbing.js';
 
@@ -74,6 +75,7 @@ export default async function adminRoutes(app: FastifyInstance) {
   });
 
   app.get('/admin/cashouts', async (req) => admin.listCashouts(parse(listQuery, req.query)));
+  app.get('/admin/payments', async (req) => adminPayments(parse(listQuery, req.query)));
   app.get('/admin/payouts', async (req) => admin.listPayouts(parse(listQuery, req.query)));
   app.post('/admin/payouts/:id/requery', async (req) => {
     const { id } = parse(z.object({ id: uuid }), req.params);

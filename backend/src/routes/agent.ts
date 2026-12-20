@@ -3,11 +3,30 @@ import { z } from 'zod';
 import { cashIn, findCustomerByPhone } from '../services/cashin.js';
 import { completeCashout, lookupCashout } from '../services/cashout.js';
 import { agentRecent, agentToday } from '../services/wallet.js';
+import { agentPayments } from '../services/payments.js';
+import { publicKeys } from '../services/signing.js';
+import { one, pool } from '../db.js';
 import { amount, auth, parse, phone, pin, requireRole, requireTerminal, uuid, withIdempotency } from './plumbing.js';
 
 export default async function agentRoutes(app: FastifyInstance) {
   app.addHook('preHandler', requireRole('agent'));
   app.addHook('preHandler', requireTerminal);
+
+  // Everything the phone needs to keep working offline: who it is and the keys that sign receipts.
+  app.get('/agent/offline-profile', async (req) => {
+    const a = auth(req);
+    const p = await one(
+      pool,
+      `SELECT u.id, u.full_name, ag.business_name, t.serial FROM users u JOIN agents ag ON ag.user_id = u.id JOIN terminals t ON t.id = $2 WHERE u.id = $1`,
+      [a.userId, a.terminalId],
+    );
+    return { agentId: p.id, businessName: p.business_name, agentName: p.full_name, serial: p.serial, keys: await publicKeys() };
+  });
+
+  app.get('/agent/payments', async (req) => {
+    const { since } = parse(z.object({ since: z.string().datetime().optional() }), req.query);
+    return agentPayments(auth(req).userId, since);
+  });
 
   app.get('/agent/summary', async (req) => agentToday(auth(req).userId));
 

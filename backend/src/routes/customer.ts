@@ -8,6 +8,7 @@ import { cashoutFee, getSettings } from '../services/settings.js';
 import { walletHistory, walletSummary } from '../services/wallet.js';
 import { amount, auth, parse, pin, requireRole, uuid, withIdempotency } from './plumbing.js';
 import { notFound } from '../lib/errors.js';
+import { customerPayment, customerPayments, payQr, previewPayment } from '../services/payments.js';
 
 /** Endpoints for any wallet holder (customers and agents). */
 export async function walletRoutes(app: FastifyInstance) {
@@ -76,6 +77,16 @@ export async function customerRoutes(app: FastifyInstance) {
   });
 
   app.get('/cashouts/:id', async (req) => getCashoutForCustomer(auth(req).userId, parse(z.object({ id: uuid }), req.params).id));
+
+  // Scan-to-pay: the customer scans the QR on the agent's phone.
+  const qrBody = z.object({ qr: z.string().min(10).max(1000) });
+  app.post('/payments/preview', async (req) => previewPayment(auth(req).userId, parse(qrBody, req.body).qr));
+  app.post('/payments', async (req, reply) => {
+    const body = parse(qrBody.extend({ pin }), req.body);
+    return withIdempotency(req, reply, 'payments.create', { qr: body.qr }, () => payQr(auth(req).userId, body.qr, body.pin));
+  });
+  app.get('/payments', async (req) => customerPayments(auth(req).userId));
+  app.get('/payments/:id', async (req) => customerPayment(auth(req).userId, parse(z.object({ id: uuid }), req.params).id));
 
   app.post('/cashouts/:id/cancel', async (req) => cancelCashout(auth(req).userId, parse(z.object({ id: uuid }), req.params).id));
 }

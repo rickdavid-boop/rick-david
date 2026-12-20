@@ -10,6 +10,8 @@ const p = provider();
 if (p instanceof InterswitchProvider) p.assertReady();
 
 await migrate((m) => console.log(m));
+const { activeSigningKey } = await import('./services/signing.js');
+await activeSigningKey();
 const app = await buildApp();
 const stopWorker = config.disableWorker ? () => {} : startWorker(app.log);
 
