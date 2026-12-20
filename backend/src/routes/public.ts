@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { createUser, login, logout, setPin } from '../services/auth.js';
 import { pool } from '../db.js';
+import { config } from '../config.js';
 import { publicKeys } from '../services/signing.js';
 import { auth, parse, phone, pin, requireRole } from './plumbing.js';
 
@@ -10,7 +11,7 @@ const password = z.string().min(8, 'Password must be at least 8 characters').max
 export default async function publicRoutes(app: FastifyInstance) {
   app.get('/health', async () => {
     await pool.query('SELECT 1');
-    return { ok: true, time: new Date() };
+    return { ok: true, time: new Date(), testMoneyMode: config.testMoneyMode || config.bankingProvider === 'mock' };
   });
 
   // Public keys that sign payment receipts. Phones cache these to verify receipts offline.

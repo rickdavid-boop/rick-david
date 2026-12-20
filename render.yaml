@@ -1,0 +1,40 @@
+# One-click deploy on Render (https://render.com): New → Blueprint → pick this repository.
+# Starts in TEST MONEY MODE: everything works on real phones, but all money is pretend.
+services:
+  - type: web
+    name: pos-pay
+    runtime: node
+    plan: free # free plan sleeps after 15 min idle (first request then takes ~1 min); use "starter" for always-on
+    region: frankfurt
+    buildCommand: >-
+      cd backend && npm ci --include=dev && npm run build &&
+      cd ../admin && npm ci --include=dev && npm run build
+    startCommand: cd backend && node dist/server.js
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: TEST_MONEY_MODE
+        value: "1"
+      - key: BANKING_PROVIDER
+        value: mock
+      - key: DATABASE_URL
+        fromDatabase:
+          name: pos-pay-db
+          property: connectionString
+      - key: CODE_HMAC_SECRET
+        generateValue: true
+      - key: WEBHOOK_SECRET
+        generateValue: true
+      # You type these two in Render when you create the Blueprint. They become your admin login.
+      - key: ADMIN_PHONE
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+
+databases:
+  - name: pos-pay-db
+    plan: free # free database is deleted after 30 days; upgrade before relying on it
+    region: frankfurt

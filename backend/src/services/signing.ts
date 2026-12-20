@@ -28,7 +28,8 @@ export async function activeSigningKey(): Promise<{ kid: string; key: KeyObject 
     active = { kid, key };
     return active;
   }
-  if (config.isProd) throw new Error('RECEIPT_SIGNING_KEY is required in production');
+  // In test money mode a database-stored key is fine; with real money the key must come from the environment.
+  if (config.isProd && !config.testMoneyMode) throw new Error('RECEIPT_SIGNING_KEY is required in production');
   const row = await one(pool, 'SELECT kid, private_pem FROM signing_keys WHERE private_pem IS NOT NULL AND active ORDER BY created_at DESC LIMIT 1');
   if (row) {
     active = { kid: row.kid, key: createPrivateKey(row.private_pem) };

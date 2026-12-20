@@ -82,6 +82,21 @@ Customer mode: sign in or create an account, fund the wallet (bank transfer to t
 
 Production needs a fixed receipt-signing key: set `RECEIPT_SIGNING_KEY` (see `.env.example`). Keep it secret; anyone with it could forge receipts.
 
+## Put it online (Render, test money mode)
+
+`render.yaml` deploys the server, the admin console and a PostgreSQL database in one go.
+
+1. Create an account at render.com (sign up with GitHub).
+2. Click **New → Blueprint**, choose this repository, and click **Apply**.
+3. When asked, enter **ADMIN_PHONE** (your phone number) and **ADMIN_PASSWORD** (12+ characters). This becomes your admin login.
+4. Wait for the deploy to finish (about 5 minutes). Your address looks like `https://pos-pay-xxxx.onrender.com`.
+   - Admin console: `https://<your address>/admin/`
+   - Server URL to type in the app: `https://<your address>/api/v1/`
+
+It starts in **TEST MONEY MODE**: everything works on real phones, but all money is pretend. Fund wallets from the admin console with "Adjust balance". On the free plan the server sleeps after 15 minutes without use, and the free database is deleted after 30 days.
+
+To switch to real money later: set `TEST_MONEY_MODE` to `0`, `BANKING_PROVIDER` to `interswitch` with its credentials, and set `RECEIPT_SIGNING_KEY`. The server refuses to start if any of these are inconsistent.
+
 ## Going live: what is still needed
 
 The code handles the money logic. These parts depend on your licence, partners and hardware:

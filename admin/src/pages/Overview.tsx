@@ -9,6 +9,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 export function Overview() {
   const { data: s, error } = useApi<any>('/admin/stats');
   const { data: rec, reload: recheck, loading } = useApi<any>('/admin/reconciliation');
+  const { data: health } = useApi<any>('/health');
 
   const tiles: [string, string, string?][] = s
     ? [
@@ -27,6 +28,9 @@ export function Overview() {
     <>
       <h1>Overview</h1>
       <ErrorBox error={error} />
+      {health?.testMoneyMode && (
+        <div className="alert error"><strong>TEST MONEY MODE.</strong> All balances are pretend and bank transfers are simulated. Fund wallets with “Adjust balance” on a user’s page.</div>
+      )}
       {rec && (
         <div className={`alert ${rec.healthy ? 'ok' : 'error'}`} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <span style={{ flex: 1 }}>

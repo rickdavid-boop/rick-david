@@ -5,9 +5,13 @@ function req(name: string, fallback?: string): string {
 }
 
 const isProd = process.env.NODE_ENV === 'production';
+// Test money mode: a live server where all money is pretend (mock bank, wallets funded by admin).
+// Lets you try the whole system on real phones before the Interswitch connection is in place.
+const testMoneyMode = process.env.TEST_MONEY_MODE === '1';
 
 export const config = {
   isProd,
+  testMoneyMode,
   port: Number(process.env.PORT ?? 8080),
   databaseUrl: req('DATABASE_URL', 'postgres://pos:pos@localhost:5432/pos'),
   logLevel: process.env.LOG_LEVEL ?? 'info',
@@ -28,6 +32,9 @@ export const config = {
   },
 };
 
-if (isProd && config.bankingProvider === 'mock') {
-  throw new Error('BANKING_PROVIDER=mock is not allowed in production');
+if (isProd && config.bankingProvider === 'mock' && !testMoneyMode) {
+  throw new Error('BANKING_PROVIDER=mock is only allowed in production with TEST_MONEY_MODE=1');
+}
+if (testMoneyMode && config.bankingProvider !== 'mock') {
+  throw new Error('TEST_MONEY_MODE=1 must use BANKING_PROVIDER=mock, so real money can never move in test mode');
 }
