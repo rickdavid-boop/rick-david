@@ -9,6 +9,7 @@
     "build": "tsc -p tsconfig.json",
     "migrate": "tsx --env-file-if-exists=.env src/migrate.ts",
     "seed:admin": "tsx --env-file-if-exists=.env src/seed-admin.ts",
+    "seed:demo": "tsx --env-file-if-exists=.env src/seed-demo.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run"
   },
