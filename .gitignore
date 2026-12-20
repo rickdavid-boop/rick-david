@@ -1,1 +1,22 @@
-pos-cashout-source.zip
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.jks
+*.keystore
+
+# Build output and installed packages
+node_modules/
+dist/
+build/
+.gradle/
+local.properties
+*.apk
+*.aab
+
+# Archives and editor files
+*.zip
+.idea/
+.DS_Store
