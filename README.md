@@ -121,3 +121,14 @@ Money is always an integer number of **kobo** (₦1 = 100). Money-moving POSTs n
 | agent (terminal session) | `GET /agent/offline-profile`, `GET /agent/payments`, `GET /agent/summary`, `GET /agent/transactions`, `POST /agent/cashouts/lookup`, `POST /agent/cashouts/:id/complete`, `GET /agent/customers/lookup`, `POST /agent/cashins` |
 | admin | `/admin/stats`, `/admin/reconciliation`, `/admin/users`, `/admin/agents`, `/admin/terminals`, `/admin/cashouts`, `/admin/payouts`, `/admin/inbound`, `/admin/ledger`, `/admin/audit`, `/admin/settings`, `/admin/users/:id/adjust` |
 | provider | `POST /webhooks/inbound-transfer` (HMAC-signed) |
+
+## Practice mode (no internet, no real money)
+
+On the app's start screen, tap **Practice mode**. Everything runs on the phone with no server and no internet:
+
+- You start with ₦100,000 of practice money. Use **Add money** to top up.
+- **Receive**: create a QR. A second phone in practice mode scans it and pays, then you scan its receipt QR. With one phone, tap **Pretend the customer paid**.
+- **Pay**: scan another practice phone's QR.
+- **Transfer**: send to any 10-digit account at the built-in **Practice Bank**, then open **Practice Bank** to see that account's balance go up.
+
+Every screen and receipt says **PRACTICE – NO REAL MONEY**. Practice codes and real codes are separate and can't be used in place of each other. Practice mode never shows real bank names, and screenshots are blocked.

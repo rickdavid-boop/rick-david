@@ -30,6 +30,9 @@ import ng.poscashout.terminal.ui.CustomerRoot
 import ng.poscashout.terminal.ui.CustomerViewModel
 import ng.poscashout.terminal.ui.PrimaryButton
 import ng.poscashout.terminal.ui.TerminalTheme
+import ng.poscashout.terminal.practice.PracticeEngine
+import ng.poscashout.terminal.practice.PracticeRoot
+import ng.poscashout.terminal.practice.PracticeViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,6 +46,7 @@ class MainActivity : ComponentActivity() {
                 val reset = { mode = null }
                 when (mode) {
                     "agent" -> AgentRoot(viewModel(key = "agent", factory = factory { AgentViewModel(app.store, app.api, app.ledger, app.printer, reset) }))
+                    "practice" -> PracticeRoot(viewModel(key = "practice", factory = factory { PracticeViewModel(PracticeEngine(app.store)) { app.store.mode = null; mode = null } }))
                     "customer" -> CustomerRoot(viewModel(key = "customer", factory = factory { CustomerViewModel(app.store, app.api, reset) }))
                     else -> Column(
                         Modifier.fillMaxSize().padding(24.dp),
@@ -53,6 +57,9 @@ class MainActivity : ComponentActivity() {
                         PrimaryButton("I'm an agent / merchant (receive payments)") { app.store.mode = "agent"; mode = "agent" }
                         OutlinedButton(onClick = { app.store.mode = "customer"; mode = "customer" }, modifier = Modifier.fillMaxWidth().height(56.dp)) {
                             Text("I'm a customer (pay with my wallet)")
+                        }
+                        OutlinedButton(onClick = { app.store.mode = "practice"; mode = "practice" }, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                            Text("Practice mode (no internet, pretend money)")
                         }
                     }
                 }
