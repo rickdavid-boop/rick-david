@@ -28,7 +28,7 @@ class SecureStore(context: Context) : KeyValueStore {
         set(v) = put("mode", v)
 
     var apiUrl: String
-        get() = get("api_url") ?: BuildConfig.DEFAULT_API_URL
+        get() = get("api_url")?.takeUnless { it in OLD_PLACEHOLDERS } ?: BuildConfig.DEFAULT_API_URL
         set(v) = put("api_url", if (v.endsWith("/")) v else "$v/")
 
     var serial: String?
@@ -64,3 +64,6 @@ interface KeyValueStore {
     fun get(key: String): String?
     fun put(key: String, value: String?)
 }
+
+/** Addresses older test builds saved before a real server existed; treated as "not set". */
+private val OLD_PLACEHOLDERS = setOf("http://10.0.2.2:8080/api/v1/", "https://api.example.com/api/v1/")

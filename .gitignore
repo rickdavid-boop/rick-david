@@ -20,3 +20,5 @@ local.properties
 *.zip
 .idea/
 .DS_Store
+public/
+.vercel/

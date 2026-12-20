@@ -152,3 +152,19 @@ This runs the full server on your own laptop in **TEST MONEY MODE** (pretend mon
 Keep the window open while you use it. Your data stays in `laptop/data` between restarts. Agents and terminals are created by the admin in the dashboard. Pretend money is added to wallets from the dashboard too.
 
 Notes: the phone and laptop must be on the same Wi-Fi. If Windows asks about the firewall, allow private networks. The laptop's address can change when you reconnect to Wi-Fi, so check the window for the current one. The connection is plain http on your Wi-Fi, which the test app allows; the release app accepts https only.
+
+## Put it online free with no card (Vercel + Neon), from your phone
+
+The server runs on Vercel's free plan with a free Neon database. It is always in **TEST MONEY MODE** (pretend money, mock bank). It makes its own secrets and database tables. You only choose the admin login.
+
+1. Open **vercel.com** → **Sign Up** → **Hobby** → **Continue with GitHub**.
+2. **Add New… → Project**, then **Import** `rick-david`. If it's not listed, tap the option to adjust GitHub access and allow this repository.
+3. Open **Environment Variables** and add two:
+   - `ADMIN_PHONE` = your phone number, e.g. `08012345678`
+   - `ADMIN_PASSWORD` = a password of 12 or more characters
+4. Tap **Deploy** and wait for it to finish.
+5. In the project, open **Storage → Create Database → Neon** and pick the **Free** plan. **Connect** it to this project.
+6. Open **Deployments**, tap **⋯** on the newest one, then **Redeploy**.
+7. Check `https://rick-david.vercel.app/api/v1/health` shows `"ok":true`. Use your own address if Vercel gave a different one.
+
+The test app already uses `https://rick-david.vercel.app/api/v1/`. If your address is different, type it in the app under **Server settings**. The admin dashboard is at `/admin/` on the same address.

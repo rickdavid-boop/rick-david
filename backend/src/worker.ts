@@ -7,9 +7,10 @@ import { requeryOpenPayouts } from './services/payouts.js';
  * Background jobs. Safe to run in several API instances at once: each tick
  * takes a Postgres advisory lock, so only one instance does the work.
  */
-export function startWorker(log: FastifyBaseLogger, intervalMs = 15_000) {
-  let running = false;
-  const tick = async () => {
+let running = false;
+
+/** One round of background jobs. Also called directly on hosts without a long-running process. */
+export async function workerTick(log: FastifyBaseLogger) {
     if (running) return;
     running = true;
     const c = await pool.connect();
@@ -31,7 +32,10 @@ export function startWorker(log: FastifyBaseLogger, intervalMs = 15_000) {
       c.release();
       running = false;
     }
-  };
+}
+
+export function startWorker(log: FastifyBaseLogger, intervalMs = 15_000) {
+  const tick = () => workerTick(log);
   const timer = setInterval(tick, intervalMs);
   void tick();
   return () => clearInterval(timer);

@@ -8,7 +8,7 @@ pg.types.setTypeParser(20, (v) => {
   return n;
 });
 
-export const pool = new pg.Pool({ connectionString: config.databaseUrl, max: 20 });
+export const pool = new pg.Pool({ connectionString: config.databaseUrl, max: Number(process.env.PG_POOL_MAX ?? 20) });
 
 export type Client = pg.PoolClient;
 export type Queryable = pg.Pool | pg.PoolClient;

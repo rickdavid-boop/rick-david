@@ -21,8 +21,8 @@ android {
 
     buildTypes {
         debug {
-            // 10.0.2.2 is the host machine from the Android emulator.
-            buildConfigField("String", "DEFAULT_API_URL", "\"http://10.0.2.2:8080/api/v1/\"")
+            // The free online test server (Vercel). Change it in "Server settings" if your Vercel address differs.
+            buildConfigField("String", "DEFAULT_API_URL", "\"https://rick-david.vercel.app/api/v1/\"")
             buildConfigField("Boolean", "ALLOW_CLEARTEXT", "true")
         }
         release {
