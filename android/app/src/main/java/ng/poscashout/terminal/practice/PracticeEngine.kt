@@ -188,6 +188,28 @@ class PracticeEngine(private val store: KeyValueStore, private val now: () -> Lo
         return txn
     }
 
+    @Serializable data class TransferSlip(val v: Int = 1, val a: String, val m: Long, val ref: String, val ts: Long)
+
+    /** QR the sending phone shows, so the receiving phone can put the transfer in its own Practice Bank. */
+    fun transferSlip(t: Txn): String = SLIP_PREFIX + b64(json.encodeToString(TransferSlip(a = t.accountNumber!!, m = t.amount, ref = t.ref, ts = t.ts)))
+
+    /** Receiving phone: scan a transfer slip to see the money arrive in its Practice Bank. Each slip works once. */
+    @Synchronized
+    fun receiveTransferSlip(token: String): BankAccount {
+        val t = token.trim()
+        require(t.startsWith(SLIP_PREFIX)) { "This is not a practice transfer slip. On the sending phone, open the transfer and show its slip QR." }
+        val slip = runCatching { json.decodeFromString<TransferSlip>(t.removePrefix(SLIP_PREFIX).decodeBase64()!!.utf8()) }.getOrNull()
+            ?: throw IllegalArgumentException("Damaged slip.")
+        require(Regex("^\\d{10}$").matches(slip.a) && slip.m in 1..MAX_AMOUNT) { "Damaged slip." }
+        val s = state()
+        require(s.bank.none { a -> a.credits.any { it.ref == slip.ref } }) { "ALREADY RECEIVED: this transfer is already in $BANK_NAME on this phone." }
+        val acct = s.bank.firstOrNull { it.accountNumber == slip.a } ?: BankAccount(slip.a, 0, emptyList())
+        val newBal = acct.balance + slip.m
+        val updated = acct.copy(balance = newBal, credits = (listOf(BankCredit(slip.ref, slip.m, now(), newBal)) + acct.credits).take(100))
+        save(s.copy(bank = listOf(updated) + s.bank.filterNot { it.accountNumber == slip.a }))
+        return updated
+    }
+
     fun bankAccount(accountNumber: String): BankAccount? = state().bank.firstOrNull { it.accountNumber == accountNumber }
 
     companion object {
@@ -196,6 +218,7 @@ class PracticeEngine(private val store: KeyValueStore, private val now: () -> Lo
         const val MAX_AMOUNT = 10_000_000_00L
         const val QR_PREFIX = "PRACTICEPAY1:"
         const val RECEIPT_PREFIX = "PRACTICERCPT1:"
+        const val SLIP_PREFIX = "PRACTICEXFER1:"
         const val KIND_CASH = "C"
         const val KIND_GOODS = "P"
         const val KIND_TRANSFER = "T"

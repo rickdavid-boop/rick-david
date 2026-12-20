@@ -105,6 +105,7 @@ fun PracticeRoot(vm: PracticeViewModel) {
         is PScreen.TransferDone -> TransferDone(vm, s)
         PScreen.Bank -> Bank(vm)
         is PScreen.BankAccount -> BankAccountScreen(vm, s)
+        PScreen.ScanSlip -> ScanSlip(vm)
         PScreen.History -> History(vm)
         PScreen.AddMoney -> AddMoney(vm)
     }
@@ -305,6 +306,14 @@ private fun TransferDone(vm: PracticeViewModel, s: PScreen.TransferDone) {
         }
         PracticeStamp()
         PrimaryButton("See it arrive in $BANK_NAME") { vm.go(PScreen.BankAccount(t.accountNumber!!)) }
+        Text("Sending to another phone?", fontWeight = FontWeight.SemiBold)
+        Text(
+            "On the other phone open Practice mode → $BANK_NAME → \"Receive a transfer\" and scan this slip. " +
+                "The money then shows in $BANK_NAME on that phone too.",
+            color = Color.Gray, fontSize = 13.sp,
+        )
+        val slip = remember(t.ref) { vm.engine.transferSlip(t) }
+        QrImage(slip, Modifier.fillMaxWidth())
         OutlinedButton(onClick = { vm.go(PScreen.Home) }, Modifier.fillMaxWidth()) { Text("Done") }
     }
 }
@@ -314,6 +323,7 @@ private fun Bank(vm: PracticeViewModel) {
     val st = remember(vm.version) { vm.engine.state() }
     PPage(BANK_NAME, onBack = { vm.go(PScreen.Home) }) {
         Text("Accounts at the pretend $BANK_NAME. They exist only in this app.", color = Color.Gray, fontSize = 13.sp)
+        PrimaryButton("Receive a transfer (scan slip from other phone)") { vm.go(PScreen.ScanSlip) }
         if (st.bank.isEmpty()) Text("No accounts yet. Make a transfer to any 10-digit number and it appears here.")
         st.bank.forEach { a ->
             Row(
@@ -328,6 +338,15 @@ private fun Bank(vm: PracticeViewModel) {
             }
             HorizontalDivider()
         }
+    }
+}
+
+@Composable
+private fun ScanSlip(vm: PracticeViewModel) {
+    PPage("Receive a transfer", onBack = { vm.go(PScreen.Bank) }) {
+        Text("Scan the transfer slip QR on the phone that sent the practice transfer.")
+        Banner(vm.error)
+        androidx.compose.runtime.key(vm.error) { QrScanner(Modifier.fillMaxWidth().height(360.dp)) { vm.onSlipScanned(it) } }
     }
 }
 

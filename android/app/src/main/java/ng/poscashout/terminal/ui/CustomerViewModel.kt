@@ -83,7 +83,7 @@ class CustomerViewModel(
             } catch (e: ApiException) {
                 error = e.message
             } catch (e: NetworkException) {
-                error = "No internet. Paying needs internet on your phone."
+                error = e.message
             } catch (e: Exception) {
                 error = e.message ?: "Something went wrong"
             } finally {

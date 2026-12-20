@@ -17,7 +17,7 @@ import java.util.concurrent.TimeUnit
 class ApiException(val status: Int, val code: String, override val message: String) : Exception(message)
 
 /** Thrown when the server could not be reached or the answer was lost (timeout, no internet). */
-class NetworkException(cause: Throwable) : Exception("No internet connection to the server.", cause)
+class NetworkException(cause: Throwable) : Exception("Can't reach the server. Your Wi-Fi may be fine: the POS Pay server is not online yet, so accounts can't be created. Use Practice mode for now.", cause)
 
 class ApiClient(private val store: SecureStore) {
     val json = Json { ignoreUnknownKeys = true; explicitNulls = false }

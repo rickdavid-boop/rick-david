@@ -72,4 +72,14 @@ class PracticeEngineTest {
         assertEquals(100_000_00 + 7_960_00, agentPhone.state().balance) // minus 0.5% merchant fee
         assertTrue(runCatching { agentPhone.simulateCustomerPaid(qr) }.isFailure)
     }
+
+    @Test fun transferSlipArrivesOnOtherPhoneOnce() {
+        val t = agentPhone.transfer("0123456789", 3_000_00)
+        val slip = agentPhone.transferSlip(t)
+        val acct = customerPhone.receiveTransferSlip(slip)
+        assertEquals(3_000_00, acct.balance)
+        assertEquals(3_000_00, customerPhone.bankAccount("0123456789")!!.balance)
+        assertTrue(runCatching { customerPhone.receiveTransferSlip(slip) }.exceptionOrNull()!!.message!!.startsWith("ALREADY RECEIVED"))
+        assertTrue(runCatching { customerPhone.receiveTransferSlip("POSRCPT1.a.b.c") }.isFailure)
+    }
 }

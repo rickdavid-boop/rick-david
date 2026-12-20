@@ -129,6 +129,7 @@ On the app's start screen, tap **Practice mode**. Everything runs on the phone w
 - You start with ₦100,000 of practice money. Use **Add money** to top up.
 - **Receive**: create a QR. A second phone in practice mode scans it and pays, then you scan its receipt QR. With one phone, tap **Pretend the customer paid**.
 - **Pay**: scan another practice phone's QR.
-- **Transfer**: send to any 10-digit account at the built-in **Practice Bank**, then open **Practice Bank** to see that account's balance go up.
+- **Transfer**: send to any 10-digit account at the built-in **Practice Bank**, then open **Practice Bank** to see that account's balance go up. To see it on another phone, that phone opens **Practice Bank → Receive a transfer** and scans the slip QR shown after the transfer (each slip works once).
+- Creating an account (agent or customer mode) needs the server to be online. Until it is, the app says it can't reach the server.
 
 Every screen and receipt says **PRACTICE – NO REAL MONEY**. Practice codes and real codes are separate and can't be used in place of each other. Practice mode never shows real bank names, and screenshots are blocked.

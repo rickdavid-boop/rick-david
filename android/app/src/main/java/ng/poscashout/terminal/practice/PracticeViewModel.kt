@@ -19,6 +19,7 @@ sealed interface PScreen {
     data class TransferDone(val txn: PracticeEngine.Txn) : PScreen
     data object Bank : PScreen
     data class BankAccount(val accountNumber: String) : PScreen
+    data object ScanSlip : PScreen
     data object History : PScreen
     data object AddMoney : PScreen
 }
@@ -55,6 +56,7 @@ class PracticeViewModel(val engine: PracticeEngine, private val onLeave: () -> U
     fun onPayQrScanned(qr: String) = attempt { screen = PScreen.ConfirmPay(engine.preview(qr)) }
     fun pay(p: PracticeEngine.Preview) = attempt { val (t, receipt) = engine.pay(p); screen = PScreen.ShowPayReceipt(t, receipt) }
     fun transfer(account: String, amount: Long) = attempt { screen = PScreen.TransferDone(engine.transfer(account, amount)) }
+    fun onSlipScanned(token: String) = attempt { screen = PScreen.BankAccount(engine.receiveTransferSlip(token).accountNumber) }
     fun addMoney(amount: Long) = attempt { engine.addMoney(amount); screen = PScreen.Home }
     fun reset() = attempt { engine.reset(); screen = PScreen.Home }
     fun leave() = onLeave()
