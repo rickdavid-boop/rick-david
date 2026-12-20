@@ -19,7 +19,7 @@ export const REQUEST_PREFIX = 'POSPAY1:';
 
 const requestSchema = z.object({
   v: z.literal(1),
-  a: z.string().uuid(),
+  a: z.guid(),
   t: z.string().min(1).max(64),
   k: z.enum(['C', 'P']),
   m: z.number().int().positive(),

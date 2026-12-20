@@ -6,11 +6,8 @@ import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import ng.poscashout.terminal.BuildConfig
 
-/**
- * Terminal provisioning (API URL, serial, device secret) and the session token,
- * encrypted at rest with a key held in the Android Keystore.
- */
-class SecureStore(context: Context) {
+/** Everything the app keeps on the phone, encrypted with a key held in the Android Keystore. */
+class SecureStore(context: Context) : KeyValueStore {
     private val prefs: SharedPreferences = EncryptedSharedPreferences.create(
         context,
         "terminal_secure",
@@ -19,33 +16,51 @@ class SecureStore(context: Context) {
         EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
     )
 
+    override fun get(key: String): String? = prefs.getString(key, null)
+    override fun put(key: String, value: String?) {
+        // commit() (not apply()) so a received payment is on disk before we show "Paid".
+        prefs.edit().apply { if (value == null) remove(key) else putString(key, value) }.commit()
+    }
+
+    /** "agent" or "customer"; null until chosen on first launch. */
+    var mode: String?
+        get() = get("mode")
+        set(v) = put("mode", v)
+
     var apiUrl: String
-        get() = prefs.getString("api_url", null) ?: BuildConfig.DEFAULT_API_URL
-        set(v) = prefs.edit().putString("api_url", if (v.endsWith("/")) v else "$v/").apply()
+        get() = get("api_url") ?: BuildConfig.DEFAULT_API_URL
+        set(v) = put("api_url", if (v.endsWith("/")) v else "$v/")
 
     var serial: String?
-        get() = prefs.getString("serial", null)
-        set(v) = prefs.edit().putString("serial", v).apply()
+        get() = get("serial")
+        set(v) = put("serial", v)
 
     var deviceSecret: String?
-        get() = prefs.getString("device_secret", null)
-        set(v) = prefs.edit().putString("device_secret", v).apply()
+        get() = get("device_secret")
+        set(v) = put("device_secret", v)
 
     var token: String?
-        get() = prefs.getString("token", null)
-        set(v) = prefs.edit().putString("token", v).apply()
+        get() = get("token")
+        set(v) = put("token", v)
 
-    var agentName: String?
-        get() = prefs.getString("agent_name", null)
-        set(v) = prefs.edit().putString("agent_name", v).apply()
+    var userName: String?
+        get() = get("user_name")
+        set(v) = put("user_name", v)
 
     val isProvisioned: Boolean get() = !serial.isNullOrBlank() && !deviceSecret.isNullOrBlank()
 
     fun clearSession() {
-        prefs.edit().remove("token").remove("agent_name").apply()
+        put("token", null)
+        put("user_name", null)
     }
 
-    fun resetProvisioning() {
-        prefs.edit().clear().apply()
+    fun resetAll() {
+        prefs.edit().clear().commit()
     }
+}
+
+/** Small interface so the offline ledger can be unit-tested without Android. */
+interface KeyValueStore {
+    fun get(key: String): String?
+    fun put(key: String, value: String?)
 }

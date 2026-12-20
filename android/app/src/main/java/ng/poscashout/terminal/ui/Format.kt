@@ -31,3 +31,19 @@ fun formatTime(iso: String?): String {
         SimpleDateFormat("d MMM yyyy, HH:mm", Locale.UK).apply { timeZone = TimeZone.getTimeZone("Africa/Lagos") }.format(date)
     }.getOrDefault(iso)
 }
+
+/** ISO-8601 from the server -> unix seconds. */
+fun parseIso(iso: String): Long = runCatching {
+    SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }.parse(iso.take(19))!!.time / 1000
+}.getOrDefault(0L)
+
+/** unix seconds -> "20 Dec 2026, 14:05" in Lagos time. */
+fun formatEpoch(seconds: Long): String =
+    SimpleDateFormat("d MMM yyyy, HH:mm", Locale.UK).apply { timeZone = TimeZone.getTimeZone("Africa/Lagos") }.format(java.util.Date(seconds * 1000))
+
+/** Start of today in Lagos, as unix seconds. */
+fun startOfTodayLagos(): Long {
+    val cal = java.util.Calendar.getInstance(TimeZone.getTimeZone("Africa/Lagos"))
+    cal.set(java.util.Calendar.HOUR_OF_DAY, 0); cal.set(java.util.Calendar.MINUTE, 0); cal.set(java.util.Calendar.SECOND, 0); cal.set(java.util.Calendar.MILLISECOND, 0)
+    return cal.timeInMillis / 1000
+}

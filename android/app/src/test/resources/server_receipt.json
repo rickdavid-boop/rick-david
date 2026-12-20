@@ -1,0 +1,23 @@
+{
+  "keys": [
+    {
+      "kid": "e75d8f3a4b118b8d",
+      "alg": "ES256",
+      "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmbxuWKjw8pqu2Nr0G+1WQ33nXuEKyTtNbooQ1bGyR59DQjoCLQUZig3pTbOaL6yzAcy4GkjD8Bb1igvXAsUpng=="
+    }
+  ],
+  "token": "POSRCPT1.e75d8f3a4b118b8d.eyJ2IjoxLCJpZCI6IjExMTExMTExLTIyMjItMzMzMy00NDQ0LTU1NTU1NTU1NTU1NSIsInJlZiI6IlFDLTIwMjYxMjIwLVRFU1RSRUYwMDEiLCJhIjoiYWFhYWFhYWEtYmJiYi1jY2NjLWRkZGQtZWVlZWVlZWVlZWVlIiwidCI6IktFTUktUEhPTkUtMSIsImsiOiJDIiwibSI6MTAwMDAwMCwiYyI6MTAwMzAwMCwibiI6Im5vbmNlTk9OQ0Vub25jZTEyMzQ1IiwicCI6IlR1bmRlIEIqKioqKiIsInRzIjoxNzk4MDAwMDAwfQ.MEYCIQCIMS6QyizLT_40_rGsf-MMp5iRJhkYAeIgvsIvTPtUzAIhAKyDMHYDYYxWrT9ijvhjc0bXpAwRa78pPiZGo_9EKiE9",
+  "payload": {
+    "v": 1,
+    "id": "11111111-2222-3333-4444-555555555555",
+    "ref": "QC-20261220-TESTREF001",
+    "a": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+    "t": "KEMI-PHONE-1",
+    "k": "C",
+    "m": 1000000,
+    "c": 1003000,
+    "n": "nonceNONCEnonce12345",
+    "p": "Tunde B*****",
+    "ts": 1798000000
+  }
+}
